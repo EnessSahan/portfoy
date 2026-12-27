@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yebs Cafe — Dijital QR Menü</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #14110F;
+      --surface: #1D1916;
+      --surface-2: #26211D;
+      --ink: #F4EFE7;
+      --muted: #A49A8E;
+      --brass: #C89858;
+      --line: #2E2823;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: #0D0B0A;
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Mobile-First App Shell */
+    .app {
+      max-width: 540px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding-bottom: 96px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg);
+    }
+    .brand {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    }
+    .top-actions { display: flex; gap: 14px; align-items: center; font-size: 0.8rem; color: var(--muted); }
+    .top-actions a:hover, .top-actions button:hover { color: var(--brass); }
+    .qr-btn {
+      background: none; border: 1px solid var(--line); color: var(--brass);
+      padding: 5px 10px; font-size: 0.76rem; font-family: inherit; font-weight: 600;
+      cursor: pointer; border-radius: 3px;
+    }
+
+    /* Banner Info */
+    .meta-strip {
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .meta-strip strong { color: var(--ink); font-weight: 500; }
+
+    /* Search & Sticky Categories */
+    .sticky-controls {
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(20, 17, 15, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .search-wrap { padding: 14px 20px 10px; }
+    .search-input {
+      width: 100%; padding: 11px 14px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+      color: var(--ink); font-family: inherit; font-size: 0.9rem; outline: none;
+    }
+    .search-input:focus { border-color: var(--brass); }
+    .search-input::placeholder { color: #7C7369; }
+
+    .cats {
+      display: flex; gap: 18px; overflow-x: auto; padding: 6px 20px 0;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 8px 0 12px; color: var(--muted); font-family: inherit;
+      font-size: 0.86rem; white-space: nowrap; cursor: pointer;
+    }
+    .cat-btn.active { color: var(--brass); border-bottom-color: var(--brass); font-weight: 600; }
+
+    /* Menu List */
+    .menu-body { padding: 8px 20px 24px; }
+    .cat-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem; font-weight: 500; color: var(--brass);
+      padding: 24px 0 10px; border-bottom: 1px solid var(--line);
+    }
+    .item {
+      padding: 16px 0; border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    }
+    .item-info { flex: 1; }
+    .item-name { font-size: 0.98rem; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--brass); border: 1px solid rgba(200, 152, 88, 0.35);
+      padding: 1px 6px; border-radius: 2px; font-weight: 600;
+    }
+    .item-desc { font-size: 0.83rem; color: var(--muted); }
+    .add-btn {
+      flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--line);
+      color: var(--ink); padding: 7px 12px; border-radius: 3px;
+      font-family: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .add-btn:hover { border-color: var(--brass); color: var(--brass); }
+    .add-btn.added { background: var(--brass); color: #14110F; border-color: var(--brass); }
+
+    .empty-msg { padding: 48px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; }
+    .demo-foot {
+      margin-top: 28px; padding: 16px; background: var(--surface); border: 1px solid var(--line);
+      font-size: 0.78rem; color: var(--muted); line-height: 1.55;
+    }
+    .demo-foot a { color: var(--brass); text-decoration: underline; }
+
+    /* Bottom Selection Bar */
+    .order-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 540px;
+      background: #1C1815; border-top: 1px solid var(--brass);
+      padding: 14px 20px; display: none; justify-content: space-between; align-items: center;
+      z-index: 40;
+    }
+    .order-bar.show { display: flex; }
+    .order-bar span { font-size: 0.86rem; color: var(--muted); }
+    .order-bar strong { color: var(--ink); }
+    .show-btn {
+      background: var(--brass); color: #14110F; border: none; padding: 10px 18px;
+      font-family: inherit; font-weight: 700; font-size: 0.84rem; border-radius: 3px; cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--line); width: 100%; max-width: 420px;
+      padding: 26px; border-radius: 4px;
+    }
+    .modal h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; font-weight: 500;
+      margin-bottom: 12px; color: var(--brass);
+    }
+    .modal-list { list-style: none; border-top: 1px solid var(--line); margin: 14px 0 20px; }
+    .modal-list li {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem;
+    }
+    .qty-controls { display: flex; gap: 8px; align-items: center; }
+    .qty-btn {
+      width: 26px; height: 26px; background: var(--surface-2); border: 1px solid var(--line);
+      color: var(--ink); cursor: pointer; font-weight: 700;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn-ghost {
+      background: none; border: 1px solid var(--line); color: var(--muted);
+      padding: 9px 14px; font-family: inherit; font-size: 0.82rem; cursor: pointer;
+    }
+    .qr-box {
+      background: #fff; padding: 16px; display: inline-block; border-radius: 4px; margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">Yebs Cafe</div>
+      <div class="top-actions">
+        <button class="qr-btn" id="openQrModal">Masa QR Kodu</button>
+        <a href="./index.html">Web Sitesi →</a>
+      </div>
+    </header>
+
+    <div class="meta-strip">
+      <span><strong>Tablakaya, Talas</strong> • 10:00 – 02:00</span>
+      <span>Tel: 0352 437 74 37</span>
+    </div>
+
+    <div class="sticky-controls">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="Menüde ara (ör. sufle, smash, kahve, nargile)..." />
+      </div>
+      <nav class="cats" id="catTabs">
+        <button class="cat-btn active" data-cat="all">Tümü</button>
+        <button class="cat-btn" data-cat="burger">Yebs Burger</button>
+        <button class="cat-btn" data-cat="mutfak">Dünya Mutfağı</button>
+        <button class="cat-btn" data-cat="kahvalti">Kahvaltı</button>
+        <button class="cat-btn" data-cat="tatli">Tatlı &amp; Sufle</button>
+        <button class="cat-btn" data-cat="icecek">Kahve &amp; İçecek</button>
+        <button class="cat-btn" data-cat="nargile">Nargile</button>
+      </nav>
+    </div>
+
+    <main class="menu-body" id="menuContainer"></main>
+  </div>
+
+  <!-- Sticky Table Order Note Bar -->
+  <div class="order-bar" id="orderBar">
+    <span>Sipariş notunuz: <strong id="orderCount">0 ürün</strong></span>
+    <button class="show-btn" id="openOrderModal">Garsona Göster</button>
+  </div>
+
+  <!-- Waiter Summary Modal -->
+  <div class="modal-bg" id="orderModal">
+    <div class="modal">
+      <h3>Sipariş Notum</h3>
+      <p style="font-size:0.82rem; color:var(--muted);">Seçtiğiniz ürünleri masanızdaki görevli arkadaşımıza doğrudan gösterebilirsiniz.</p>
+      <ul class="modal-list" id="orderList"></ul>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="clearOrder">Listeyi Temizle</button>
+        <button class="show-btn" id="closeOrderModal">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table QR Preview Modal -->
+  <div class="modal-bg" id="qrModal">
+    <div class="modal" style="text-align:center;">
+      <h3>Masa QR Kodu</h3>
+      <p style="font-size:0.82rem; color:var(--muted);">Misafirleriniz masadaki bu kodu okuttuğunda doğrudan bu menü 1 saniyede açılır.</p>
+      <div class="qr-box">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://enesssahan.github.io/portfoy/demo-yebs/qr.html" alt="Yebs Cafe QR Menü Kodu" width="200" height="200" />
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:16px;">Fiyatlar isteğe bağlı olarak telefonunuzdaki basit bir Excel / Google E-Tablo üzerinden 5 saniyede güncellenebilir.</p>
+      <button class="show-btn" id="closeQrModal" style="width:100%;">Kapat</button>
+    </div>
+  </div>
+
+  <script>
+    const categories = {
+      burger: 'Yebs Burger',
+      mutfak: 'Dünya Mutfağı & Ana Yemekler',
+      kahvalti: 'Kahvaltı & Brunch',
+      tatli: 'Tatlılar & İmza Sufle',
+      icecek: 'Kahve, Kokteyl & İçecekler',
+      nargile: 'Nargile & Lounge'
+    };
+
+    const items = [
+      { id: 1, cat: 'burger', name: 'Classic Smash Burger', tag: 'Çok Tercih Edilen', desc: 'Çift kat mühürlenmiş dana köfte, erimiş cheddar, karamelize soğan, turşu ve özel sos; baharatlı patates ile.' },
+      { id: 2, cat: 'burger', name: 'Barbekü Smash Burger', desc: 'İsli barbekü sos, çıtır soğan halkası, cheddar ve günlük brioche ekmek.' },
+      { id: 3, cat: 'burger', name: 'Mexican Smash Burger', desc: 'Jalapeno biberi, acı Meksika sosu, cheddar ve közlenmiş biber.' },
+      { id: 4, cat: 'burger', name: 'Texas Burger', tag: 'Özel', desc: 'Füme et, çift cheddar, karamelize soğan ve ev yapımı hardal sos.' },
+      { id: 5, cat: 'burger', name: 'Chicago Burger', desc: 'Mantar sote, erimiş mozzarella, dana köfte ve trüf mayonez.' },
+      { id: 6, cat: 'burger', name: 'Cheeseburger & Mini Burger Üçlüsü', desc: 'Paylaşmalık veya klasik severler için özel soslu patates eşliğinde.' },
+
+      { id: 7, cat: 'mutfak', name: 'Kremalı Mantarlı Tavuk Makarna', desc: 'İtalyan usulü penne veya fettuccine, parmesan ve taze fesleğen ile.' },
+      { id: 8, cat: 'mutfak', name: 'Çıtır Tavuk Şnitzel', desc: 'Özel panelenmiş tavuk göğsü, tereyağlı patates salatası ve limon dilimi.' },
+      { id: 9, cat: 'mutfak', name: 'Taş Fırın Karışık Pizza', desc: 'İnce hamur, özel domates sos, mozzarella ve seçkin şarküteri çeşitleri.' },
+      { id: 10, cat: 'mutfak', name: 'Paylaşımlık Atıştırmalık Sepeti', desc: 'Çıtır tavuk parçaları, soğan halkası, mozzarella stick ve patates kızartması.' },
+
+      { id: 11, cat: 'kahvalti', name: 'Yebs Serpme Kahvaltı', tag: 'Hafta Sonu Favori', desc: 'Yöresel peynir çeşitleri, sıcak börek, sahanda yumurta, reçeller, bal-kaymak ve sınırsız çay.' },
+      { id: 12, cat: 'kahvalti', name: 'Sıcak Kahvaltı & Brunch Tabağı', desc: 'Omlet veya menemen seçeneği, taze kruvasan ve günlük fırın ürünleri ile.' },
+
+      { id: 13, cat: 'tatli', name: 'Kestaneli Sufle', tag: 'İmza Lezzet', desc: 'Yebs Cafe\'nin meşhur sıcak akışkan çikolatalı kestaneli suflesi, yanında dondurma ile.' },
+      { id: 14, cat: 'tatli', name: 'San Sebastian Cheesecake', desc: 'Akışkan Belçika çikolatası sosu ile servis edilir.' },
+      { id: 15, cat: 'tatli', name: 'Günlük Vitrin Pastaları & Kekler', desc: 'Her gün taze hazırlanan pasta dilimleri, taze meyveli tatlılar ve kek çeşitleri.' },
+
+      { id: 16, cat: 'icecek', name: 'Nitelikli Kahveler (Cappuccino / Latte / Flat White)', desc: 'Taze çekilmiş espresso çekirdeklerinden baristalarımızın elinden.' },
+      { id: 17, cat: 'icecek', name: 'Tarçınlı Sıcak Salep & Türk Kahvesi', desc: 'Kış akşamlarının vazgeçilmezi sıcak salep ve orta kavrum Türk kahvesi.' },
+      { id: 18, cat: 'icecek', name: 'İmza Meyveli Kokteyller (Alkolsüz)', tag: 'Serinletici', desc: 'Taze meyve püreleri, nane ve buzlu özel karışımlar.' },
+      { id: 19, cat: 'icecek', name: 'Milkshake & Taze Sıkılmış Meyve Suları', desc: 'Çilek, Oreo, çikolata milkshake ve günlük taze portakal/limonata.' },
+
+      { id: 20, cat: 'nargile', name: 'Yebs Özel Nargile Karışımları', tag: 'Teras & Lounge', desc: 'Klasik ve meyveli özel aromalar; ısıtmalı teras bölümümüzde servis edilir.' }
+    ];
+
+    let activeCat = 'all';
+    let searchTerm = '';
+    const cart = {};
+
+    const container = document.getElementById('menuContainer');
+    const orderBar = document.getElementById('orderBar');
+    const orderCount = document.getElementById('orderCount');
+
+    function renderMenu() {
+      const filtered = items.filter(it => {
+        const matchCat = activeCat === 'all' || it.cat === activeCat;
+        const q = searchTerm.toLowerCase();
+        const matchSearch = !q || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty-msg">Aradığınız kritere uygun ürün bulunamadı.</div>';
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach(it => {
+        if (!grouped[it.cat]) grouped[it.cat] = [];
+        grouped[it.cat].push(it);
+      });
+
+      let html = '';
+      Object.keys(grouped).forEach(catKey => {
+        html += `<h2 class="cat-heading">${categories[catKey]}</h2>`;
+        grouped[catKey].forEach(it => {
+          const qty = cart[it.id] || 0;
+          html += `
+            <article class="item">
+              <div class="item-info">
+                <div class="item-name">
+                  ${it.name}
+                  ${it.tag ? `<span class="badge">${it.tag}</span>` : ''}
+                </div>
+                <p class="item-desc">${it.desc}</p>
+              </div>
+              <button class="add-btn ${qty ? 'added' : ''}" data-id="${it.id}">
+                ${qty ? `Seçildi (${qty})` : '+ Not Al'}
+              </button>
+            </article>
+          `;
+        });
+      });
+
+      html += `
+        <div class="demo-foot">
+          <strong>Ön Tasarım Bilgilendirmesi:</strong> Bu dijital QR menü Yebs Cafe için özel olarak hazırlanmıştır. Onayınız sonrası güncel TL fiyatlarınız ve kendi mekan fotoğraflarınız eklenir.
+          <br><a href="https://wa.me/905539598620?text=Merhaba%20Bayram%2C%20Yebs%20Cafe%20QR%20men%C3%BCs%C3%BCn%C3%BC%20inceledik." target="_blank">Tasarım hakkında iletişime geç (Bayram Enes Şahan)</a>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    function updateOrderBar() {
+      const total = Object.values(cart).reduce((a, b) => a + b, 0);
+      orderCount.textContent = `${total} ürün`;
+      orderBar.classList.toggle('show', total > 0);
+    }
+
+    function renderOrderModal() {
+      const list = document.getElementById('orderList');
+      const ids = Object.keys(cart).filter(id => cart[id] > 0);
+      if (!ids.length) {
+        list.innerHTML = '<li style="color:var(--muted);">Henüz ürün seçilmedi.</li>';
+        return;
+      }
+      list.innerHTML = ids.map(id => {
+        const it = items.find(x => x.id == id);
+        return `
+          <li>
+            <span>${it.name}</span>
+            <div class="qty-controls">
+              <button class="qty-btn" data-delta="-1" data-id="${id}">-</button>
+              <strong>${cart[id]}</strong>
+              <button class="qty-btn" data-delta="1" data-id="${id}">+</button>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('.add-btn');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      cart[id] = (cart[id] || 0) + 1;
+      renderMenu();
+      updateOrderBar();
+    });
+
+    document.getElementById('catTabs').addEventListener('click', (e) => {
+      if (!e.target.classList.contains('cat-btn')) return;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      activeCat = e.target.dataset.cat;
+      renderMenu();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value.trim();
+      renderMenu();
+    });
+
+    const orderModal = document.getElementById('orderModal');
+    document.getElementById('openOrderModal').addEventListener('click', () => {
+      renderOrderModal();
+      orderModal.classList.add('open');
+    });
+    document.getElementById('closeOrderModal').addEventListener('click', () => orderModal.classList.remove('open'));
+    document.getElementById('clearOrder').addEventListener('click', () => {
+      Object.keys(cart).forEach(k => delete cart[k]);
+      renderMenu(); updateOrderBar(); renderOrderModal();
+    });
+    document.getElementById('orderList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.qty-btn');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const delta = Number(btn.dataset.delta);
+      cart[id] = Math.max(0, (cart[id] || 0) + delta);
+      if (cart[id] === 0) delete cart[id];
+      renderMenu(); updateOrderBar(); renderOrderModal();
+    });
+
+    const qrModal = document.getElementById('qrModal');
+    document.getElementById('openQrModal').addEventListener('click', () => qrModal.classList.add('open'));
+    document.getElementById('closeQrModal').addEventListener('click', () => qrModal.classList.remove('open'));
+
+    renderMenu();
+  </script>
+</body>
+</html>
